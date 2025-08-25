@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <body>
+<h1>Arrow ↑ / ↓ = aim
+
+Arrow ← / → = change power
+
+Space = shoot arrow</h1>
+  </body>
+  <meta charset="UTF-8">
+  <title>Archery Game</title>
+  <style>
+    canvas {
+      background: #87CEEB;
+      display: block;
+      margin: 0 auto;
+      border: 2px solid #333;
+    }
+    #startBtn, #restartBtn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 10px;
+      background: green;
+      color: white;
+      border: none;
+    }
+    #restartBtn {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="400"></canvas>
+<button id="startBtn">Start Game</button>
+<button id="restartBtn">Restart Game</button>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const startBtn = document.getElementById("startBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+let gameStarted = false;
+let score = 0;
+let bullets = 10;
+let arrow = null;
+
+// Archer position
+const archer = { x: 50, y: canvas.height - 80 };
+
+// Targets with independent direction & speed
+const targets = [
+  { x: 650, y: 120, radius: 40, speedY: 2 },
+  { x: 550, y: 300, radius: 30, speedY: -1.5 }
+];
+
+// Shooting angle/power
+let angle = -Math.PI / 4;
+let power = 20;
+
+// Controls
+document.addEventListener("keydown", (e) => {
+  if (!gameStarted) return;
+  if (bullets <= 0) return;
+
+  if (e.code === "ArrowUp") angle -= 0.05;
+  if (e.code === "ArrowDown") angle += 0.05;
+  if (e.code === "ArrowRight") power += 1;
+  if (e.code === "ArrowLeft") power -= 1;
+  if (e.code === "Space" && !arrow) {
+    arrow = {
+      x: archer.x,
+      y: archer.y - 20,
+      vx: Math.cos(angle) * power,
+      vy: Math.sin(angle) * power
+    };
+    bullets--;
+  }
+});
+
+// Start & Restart buttons
+startBtn.addEventListener("click", () => startGame());
+restartBtn.addEventListener("click", () => startGame());
+
+function startGame() {
+  gameStarted = true;
+  score = 0;
+  bullets = 10;
+  arrow = null;
+
+  // Reset targets
+  targets[0].y = 120; targets[0].speedY = 2;
+  targets[1].y = 300; targets[1].speedY = -1.5;
+
+  startBtn.style.display = "none";
+  restartBtn.style.display = "none";
+
+  update();
+}
+
+// Draw start screen
+function drawStartScreen() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "black";
+  ctx.font = "30px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("Welcome to Archery Game!", canvas.width / 2, canvas.height / 2 - 20);
+  ctx.fillText("Click Start to Play", canvas.width / 2, canvas.height / 2 + 20);
+}
+
+drawStartScreen();
+
+// Game loop
+function update() {
+  if (!gameStarted) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw archer body
+  ctx.fillStyle = "brown";
+  ctx.fillRect(archer.x - 10, archer.y - 40, 20, 40);
+
+  // Draw bow (arc that follows angle)
+  ctx.beginPath();
+  ctx.arc(archer.x, archer.y - 20, 40, Math.PI/2 - angle, -Math.PI/2 - angle, true);
+  ctx.strokeStyle = "saddlebrown";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // If arrow is not fired yet, draw it on bowstring
+  if (!arrow && bullets > 0) {
+    const tipX = archer.x + Math.cos(angle) * 50;
+    const tipY = archer.y - 20 + Math.sin(angle) * 50;
+    
+    ctx.beginPath();
+    ctx.moveTo(archer.x, archer.y - 20);
+    ctx.lineTo(tipX, tipY);
+    ctx.strokeStyle = "black";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Arrowhead
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - Math.cos(angle - 0.3) * 10, tipY - Math.sin(angle - 0.3) * 10);
+    ctx.lineTo(tipX - Math.cos(angle + 0.3) * 10, tipY - Math.sin(angle + 0.3) * 10);
+    ctx.closePath();
+    ctx.fillStyle = "black";
+    ctx.fill();
+  }
+
+  // Move & draw targets
+  targets.forEach(target => {
+    target.y += target.speedY;
+    if (target.y + target.radius > canvas.height || target.y - target.radius < 0) {
+      target.speedY *= -1;
+    }
+
+    // Target circles
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.radius, 0, Math.PI*2);
+    ctx.fillStyle = "red";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.radius/2, 0, Math.PI*2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+  });
+
+  // Score & bullets
+  ctx.fillStyle = "black";
+  ctx.font = "20px Arial";
+  ctx.textAlign = "left";
+  ctx.fillText("Score: " + score, 70, 30);
+  ctx.fillText("Bullets: " + bullets, 200, 30);
+
+  // Game over
+  if (bullets <= 0 && !arrow) {
+    gameStarted = false;
+    ctx.fillStyle = "black";
+    ctx.font = "40px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2);
+    ctx.font = "25px Arial";
+    ctx.fillText("Final Score: " + score, canvas.width / 2, canvas.height / 2 + 40);
+
+    restartBtn.style.display = "block";
+    return;
+  }
+
+  // Arrow in flight
+  if (arrow) {
+    arrow.x += arrow.vx;
+    arrow.y += arrow.vy;
+    arrow.vy += 0.2;
+
+    // Arrow shaft
+    const endX = arrow.x - arrow.vx;
+    const endY = arrow.y - arrow.vy;
+    ctx.strokeStyle = "black";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(arrow.x, arrow.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    // Arrowhead
+    const angleArrow = Math.atan2(arrow.vy, arrow.vx);
+    ctx.beginPath();
+    ctx.moveTo(arrow.x, arrow.y);
+    ctx.lineTo(arrow.x - Math.cos(angleArrow - 0.3) * 10,
+               arrow.y - Math.sin(angleArrow - 0.3) * 10);
+    ctx.lineTo(arrow.x - Math.cos(angleArrow + 0.3) * 10,
+               arrow.y - Math.sin(angleArrow + 0.3) * 10);
+    ctx.closePath();
+    ctx.fillStyle = "black";
+    ctx.fill();
+
+    // Check collision
+    for (let target of targets) {
+      const dx = arrow.x - target.x;
+      const dy = arrow.y - target.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      if (dist < target.radius) {
+        score += 10;
+        arrow = null;
+        break;
+      }
+    }
+
+    // Missed (off screen)
+    if (arrow && (arrow.x > canvas.width || arrow.y > canvas.height)) {
+      arrow = null;
+    }
+  }
+
+  requestAnimationFrame(update);
+}
+</script>
+</body>
+</html>

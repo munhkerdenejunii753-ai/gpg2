@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Profile</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #0027b4, #4655ab);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .container {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      height: 100vh;
+    }
+
+   section {
+      min-height: 100vh;
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      scroll-snap-align: start;
+      opacity: 0;
+      transform: translateY(50px) scale(0.95);
+      transition: all 1s ease;
+    }
+
+    section.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    h1 {
+      font-size: 3em;
+      color: rgba(255, 162, 0, 0.914);
+      text-shadow: 0 0 5px rgba(255, 179, 0, 0.633);
+      margin-bottom: 20px;
+      transition: all 1s ease;
+    }
+
+    p {
+      font-size: 1.2em;
+      max-width: 600px;
+      text-align: center;
+      line-height: 1.6;
+      transition: all 1s ease;
+    }
+
+    .box {
+      border: 2px solid rgba(255, 242, 0, 0.897);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(255, 213, 0, 0.3);
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 20px;
+      transition: all 1s ease;
+    }
+
+    .image-frame {
+      width: 300px;
+      height: 300px;
+      border: 2px solid rgba(255, 136, 0, 0.955);
+      box-shadow: 0 0 10px rgba(255, 170, 0, 0.679);
+      border-radius: 20px;
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 20px;
+      transition: transform 1s ease;
+    }
+
+    section.visible .image-frame {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <section>
+    <div class="image-frame" style="background-image: url('download\ \(1\).jpg');"></div>
+    <h1>Намайг Г.Мөнх-Эрдэнэ гэдэг </h1>
+    <div class="box">
+      <p>Би 13 настай, би найзуудтайгаа бүх зүйлийг хийж турших дуртай.</p>
+    </div>
+  </section>
+
+  <section>
+    <h1>Ур чадвар</h1>
+    <div class="box">
+      <p>код бичих, юм хурдан сурахдаг,</p>
+      <div class="image-frame" style="background-image: url('de3a8576-ca66-4424-85fa-99416275f322.png');"></div>
+    </div>
+  </section>
+
+  <section>
+    <h1>Дуртай хоол</h1>
+    <div class="box">
+      <p>pasta</p>
+      <div class="image-frame" style="background-image: url('download.jpg');"></div>
+    </div>
+  </section>
+
+  <section>
+    <h1>Гэр бүл</h1>
+    <div class="box">
+      <p>Би гэртээ 5-уулаа амьдардаг</p>
+      <div class="image-frame" style="background-image: url('images.jpg');"></div>
+    </div>
+  </section>
+
+  <section>
+    <h1>Миний дуртай спорт</h1>
+    <div class="box">
+      <p>сагс волейбол</p>
+      <div class="image-frame" style="background-image: url('bg-sport-mobile-7a.jpg');"></div>
+    </div>
+  </section>
+  <section>
+    <h1>Миний найзууд</h1>
+    <div class="box">
+      <div class="image-frame" style="background-image: url('download\ \(2\).jpg');"></div>
+      <div class="image-frame" style="background-image: url('download\ \(3\).jpg');"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const sections = document.querySelectorAll("section");
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(section => {
+    observer.observe(section);
+  });
+</script>
+</body>
+</html>

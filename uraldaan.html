@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Shagai Naadгай Морин Уралдаан</title>
+<style>
+  body {
+    background-color: #cfe8f3;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  canvas {
+    background-color: #8fc16f;
+    display: block;
+    margin: 20px auto;
+    border: 2px solid #555;
+  }
+  h1 {
+    color: #333;
+  }
+</style>
+</head>
+<body>
+<h1>Монгол Морин Уралдаан: Шагай Наадгай</h1>
+<canvas id="raceCanvas" width="800" height="400"></canvas>
+<script>
+const canvas = document.getElementById('raceCanvas');
+const ctx = canvas.getContext('2d');
+
+const horse = {
+  x: 50,
+  y: 300,
+  width: 50,
+  height: 50,
+  color: 'brown',
+  speed: 0,
+  jump: 0,
+  jumping: false
+};
+
+const finishLine = 750;
+const shagai = [
+  {x: 200, y: 300, width: 20, height: 20},
+  {x: 350, y: 300, width: 20, height: 20},
+  {x: 500, y: 300, width: 20, height: 20},
+  {x: 650, y: 300, width: 20, height: 20}
+];
+
+let gameOver = false;
+
+function drawHorse() {
+  ctx.fillStyle = horse.color;
+  ctx.fillRect(horse.x, horse.y - horse.height - horse.jump, horse.width, horse.height);
+}
+
+function drawShagai() {
+  ctx.fillStyle = 'white';
+  shagai.forEach(s => ctx.fillRect(s.x, s.y - s.height, s.width, s.height));
+}
+
+function drawFinishLine() {
+  ctx.fillStyle = 'red';
+  ctx.fillRect(finishLine, 0, 10, canvas.height);
+}
+
+function updateHorse() {
+  horse.x += horse.speed;
+
+  // Detect shagai collision
+  shagai.forEach((s, index) => {
+    if (
+      horse.x < s.x + s.width &&
+      horse.x + horse.width > s.x &&
+      horse.y - horse.height < s.y &&
+      horse.y > s.y - s.height &&
+      !horse.jumping
+    ) {
+      horse.jumping = true;
+      jumpAnimation();
+    }
+  });
+
+  if (horse.x + horse.width >= finishLine) {
+    gameOver = true;
+    alert("Морь дуусгавар боллоо! Баяр хүргэе!");
+  }
+}
+
+// Simple jump animation
+function jumpAnimation() {
+  let up = true;
+  let jumpCount = 0;
+  const jumpInterval = setInterval(() => {
+    if (up) {
+      horse.jump += 10;
+      if (horse.jump >= 40) up = false;
+    } else {
+      horse.jump -= 10;
+      if (horse.jump <= 0) {
+        horse.jump = 0;
+        horse.jumping = false;
+        clearInterval(jumpInterval);
+      }
+    }
+  }, 100);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawHorse();
+  drawShagai();
+  drawFinishLine();
+  updateHorse();
+
+  if (!gameOver) {
+    requestAnimationFrame(draw);
+  }
+}
+
+// Controls
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight') horse.speed = 5;
+  if (e.key === 'ArrowLeft') horse.speed = -5;
+});
+document.addEventListener('keyup', function(e) {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') horse.speed = 0;
+});
+
+draw();
+</script>
+</body>
+</html>
+
+
